@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroWeather - Intelligent Insights</title>
+    <meta name="description" content="AI-driven realtime weather dashboard with rich visualizations.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Material Symbols / Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.js"></script>
+
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body data-theme="sunny">
+    <!-- Animated background patterns based on weather -->
+    <div id="weather-bg" class="weather-bg">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div id="particles-container"></div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen view-active">
+        <div class="auth-card glass-panel">
+            <div class="auth-header">
+                <span class="material-icons-round logo-icon">cloud_circle</span>
+                <h1>AeroWeather</h1>
+                <p>Sign in to access your intelligent dashboard</p>
+            </div>
+            
+            <form id="login-form">
+                <div class="input-group">
+                    <span class="material-icons-round">person</span>
+                    <input type="text" id="username" placeholder="Username" required autocomplete="username">
+                </div>
+                <div class="input-group">
+                    <span class="material-icons-round">lock</span>
+                    <input type="password" id="password" placeholder="Password" required autocomplete="current-password">
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    <span>Enter Dashboard</span>
+                    <span class="material-icons-round">arrow_forward</span>
+                </button>
+            </form>
+            <div class="auth-footer">
+                <a href="#">Forgot Password?</a> | <a href="#">Create Account</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboard-screen" class="screen">
+        <header class="glass-panel main-header">
+            <div class="logo-area">
+                <span class="material-icons-round logo-icon">cloud_circle</span>
+                <h2>AeroWeather</h2>
+            </div>
+            <div class="search-area">
+                <div class="search-box glass-input">
+                    <span class="material-icons-round">search</span>
+                    <input type="text" id="city-search" placeholder="Search for a city..." autocomplete="off">
+                </div>
+            </div>
+            <div class="user-controls">
+                <button class="icon-btn" id="location-btn" title="Detect Live Location"><span class="material-icons-round" style="color: #3b82f6;">my_location</span></button>
+                <button class="icon-btn" id="voice-btn" title="Voice Search"><span class="material-icons-round">mic</span></button>
+                <button class="icon-btn" id="theme-btn" title="Toggle Layout"><span class="material-icons-round">dark_mode</span></button>
+                <div class="user-avatar" id="user-avatar-btn">U</div>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            <!-- Loading Overlay -->
+            <div id="loading-overlay" class="hidden">
+                <div class="spinner"></div>
+            </div>
+
+            <!-- Left Column: Core Weather -->
+            <div class="col-left">
+                <!-- Current Weather Card -->
+                <div class="current-weather-card glass-panel">
+                    <div class="weather-header">
+                        <div class="city-info">
+                            <h2 id="current-city">Select a City</h2>
+                            <p id="current-date">--</p>
+                        </div>
+                        <button class="fav-btn icon-btn"><span class="material-icons-round">favorite_border</span></button>
+                    </div>
+                    
+                    <div class="weather-main">
+                        <div class="temp-display">
+                            <h1 id="current-temp">--°</h1>
+                            <span class="feels-like">Feels like <span id="current-feels">--°</span></span>
+                        </div>
+                        <div id="current-icon-container" class="weather-icon-dynamic">
+                            <span class="material-icons-round huge-icon">cloud</span>
+                        </div>
+                    </div>
+                    
+                    <h3 id="current-desc" class="weather-desc">Awaiting Input</h3>
+                    
+                    <div class="weather-metrics">
+                        <div class="metric">
+                            <span class="material-icons-round">water_drop</span>
+                            <div>
+                                <span class="label">Humidity</span>
+                                <span class="value" id="current-humidity">--%</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <span class="material-icons-round">air</span>
+                            <div>
+                                <span class="label">Wind</span>
+                                <span class="value" id="current-wind">-- km/h</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <span class="material-icons-round">compress</span>
+                            <div>
+                                <span class="label">Pressure</span>
+                                <span class="value" id="current-pressure">-- hPa</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Smart Suggestions -->
+                <div class="ai-suggestions glass-panel ai-glow">
+                    <div class="panel-title">
+                        <span class="material-icons-round ai-icon">psychology_alt</span>
+                        <h3>AI Insights & Suggestions</h3>
+                    </div>
+                    <ul id="suggestion-list" class="suggestion-list">
+                        <li class="suggestion-placeholder">Search for a location to receive intelligent recommendations based on weather patterns.</li>
+                    </ul>
+                </div>
+
+                <!-- Favorites & Recent Locations -->
+                <div class="favorites-card glass-panel">
+                    <div class="panel-title">
+                        <span class="material-icons-round" style="color: #fb7185">favorite</span>
+                        <h3>Saved & Recent Locations</h3>
+                    </div>
+                    <div class="location-chips" id="location-chips">
+                        <span class="chip-placeholder">No saved locations yet. Search or favorite a city!</span>
+                    </div>
+                </div>
+
+                <!-- ML Predictions -->
+                <div class="ml-predictions glass-panel ai-glow">
+                    <div class="panel-title">
+                        <span class="material-icons-round ai-icon">memory</span>
+                        <h3>ML Based Predictions</h3>
+                    </div>
+                    <div class="weather-metrics" style="border-top: none; padding-top: 0; gap: 10px;">
+                        <div class="metric">
+                            <span class="material-icons-round" style="color: #60a5fa">thermostat</span>
+                            <div>
+                                <span class="label">Est. Tomorrow Temp</span>
+                                <span class="value" id="ml-tomorrow-temp">--°C</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <span class="material-icons-round" style="color: #60a5fa">water_drop</span>
+                            <div>
+                                <span class="label">Chance of Rain</span>
+                                <span class="value" id="ml-chance-rain">--%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.8rem; color: var(--clr-text-muted); margin-top: 15px; text-align: center;">Derived via simple average-based predictive models.</p>
+                </div>
+            </div>
+
+            <!-- Right Column: Visualizations & Forecast -->
+            <div class="col-right">
+                
+                <!-- Chart Area: Forecast Trends -->
+                <div class="chart-card glass-panel">
+                    <div class="panel-title">
+                        <span class="material-icons-round">timeline</span>
+                        <h3>5-Day Temperature Trend</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Row for Bar and Pie Charts -->
+                <div class="chart-row">
+                    <div class="chart-card glass-panel flex-1">
+                        <div class="panel-title">
+                            <span class="material-icons-round">bar_chart</span>
+                            <h3>Global City Comparison</h3>
+                        </div>
+                        <div class="chart-container small-chart">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card glass-panel flex-1">
+                        <div class="panel-title">
+                            <span class="material-icons-round">pie_chart</span>
+                            <h3>Conditions Distribution (Week)</h3>
+                        </div>
+                        <div class="chart-container small-chart">
+                            <canvas id="pieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Daily Grid -->
+                <div class="daily-forecast glass-panel">
+                    <div class="panel-title">
+                        <span class="material-icons-round">event</span>
+                        <h3>5-Day Forecast Details</h3>
+                    </div>
+                    <div class="forecast-grid" id="forecast-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="./app.js"></script>
+</body>
+</html>
